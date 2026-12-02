@@ -1,29 +1,46 @@
+// Pizza v2 — post-workout recovery pitch.
+// Writes exactly one file, entry.txt, into $MAKEFUN_OUTPUT_DIR.
+// Paths resolve relative to this script file, never the working directory.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Entry files are always resolved relative to this script, never process.cwd().
-const scriptDir = dirname(fileURLToPath(import.meta.url));
-void scriptDir;
+// The pitch: a post-workout recovery pizza — the pizza you eat still in your gym kit.
+const PIZZA_PITCH =
+  "Still in your gym kit, oven already hot: this is the pizza you eat to recover. " +
+  "Hand-stretched 50/50 white-and-wholemeal dough, baked on a tray until the edges crisp. " +
+  "Tomato sauce blended with 150 g cottage cheese, so the protein hides in the creaminess. " +
+  "180 g seasoned lean turkey mince, browned; 180 g mozzarella; two eggs cracked on top to set " +
+  "in the last minutes; basil scattered over. Around 125 g of protein across the whole kilo, " +
+  "real food, no powders — a full kilo built for the day you trained hard.";
 
-const pitch = [
-  "A kilo of pizza that eats like a cheat meal and counts like a gym meal.",
-  "The dough is enriched with Greek yoghurt, rolled thin, then baked hot on a tray until the edges crisp and the middle stays chewy.",
-  "Over it: tomato, garlic and oregano sauce, 200 g of molten mozzarella, 150 g of sliced chicken breast, and a spoon of parmesan snowed on top.",
-  "Around 120 g of protein across the whole kilo — real food, no powders, no sad diet crust.",
-  "Slice it, hear the crunch, pull the cheese. One kilo. Zero compromise. Make it tonight in your home oven.",
-].join(" ");
+const MIN_CHARS = 1;
+const MAX_CHARS = 600;
 
-// Hard cap from the bounty spec: 1–600 UTF-8 chars.
-const charCount = [...pitch].length;
-if (charCount < 1 || charCount > 600) {
-  throw new Error(`Pitch must be 1–600 chars, got ${charCount}`);
+function charCount(text: string): number {
+  return [...text].length;
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+function buildEntry(): string {
+  const chars = charCount(PIZZA_PITCH);
+  if (chars < MIN_CHARS || chars > MAX_CHARS) {
+    throw new Error(`Pitch must be ${MIN_CHARS}-${MAX_CHARS} chars, got ${chars}`);
+  }
+  return PIZZA_PITCH;
 }
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), pitch, "utf8");
+function main(): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (!outDir) throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+
+  // Resolve relative to this script file (never process.cwd()).
+  const scriptDir = dirname(fileURLToPath(import.meta.url));
+  void scriptDir;
+
+  const entry = buildEntry();
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
+  console.log(`Wrote entry.txt (${charCount(entry)} chars) to ${outDir}`);
+}
+
+main();
